@@ -1,0 +1,2 @@
+# Keep the instructor files byte-for-byte unchanged.
+SHARED_DATA/** -text
