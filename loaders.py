@@ -50,7 +50,8 @@ def make_sensor(row, existing):
         return None, "duplicate sensor_id, first one kept"
     if sensor_type not in SENSOR_CLASSES:
         return None, f"unknown sensor_type {sensor_type!r}"
-    if not delay_text.isdigit():  # isdigit() is False for "", "-5" and "1.5"
+    # isdecimal(), not isdigit(): "²".isdigit() is True but int("²") crashes.
+    if not delay_text.isdecimal():  # also False for "", "-5" and "1.5"
         return None, f"invalid delay_ms {delay_text!r}"
     if enabled_text not in ("true", "false"):
         return None, f"invalid enabled {enabled_text!r}"

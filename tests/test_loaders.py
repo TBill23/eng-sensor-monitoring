@@ -42,3 +42,18 @@ def test_readings_come_from_a_generator():
     first = next(readings)
     assert first == {"row": 2, "sensor_id": "T01", "timestamp": "2026-12-03T09:00:00", "value": "22"}
     assert len(list(readings)) == 3
+
+
+def test_regression_superscript_delay_does_not_crash(tmp_path):
+    """Bug 1 (docs/BUG_LOG.md): "1²" passed isdigit() and then int() crashed,
+    so one bad row stopped the whole load. Now it is reported and skipped."""
+    path = tmp_path / "sensors.csv"
+    path.write_text(
+        "sensor_id,sensor_type,location,delay_ms,enabled\n"
+        "T01,temperature,Lab-A,1²,true\n"
+        "T02,temperature,Lab-B,100,true\n",
+        encoding="utf-8",
+    )
+    sensors, problems = load_sensors(path)
+    assert list(sensors) == ["T02"]
+    assert problems == [(2, "T01", "invalid delay_ms '1²'")]
