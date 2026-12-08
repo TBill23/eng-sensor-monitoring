@@ -68,8 +68,8 @@ def print_summary(input_file: str, summary: dict[str, Any], timings: dict[str, A
     for skipped in summary["skipped"]:
         print(f"Skipped:    row {skipped['row']} {skipped['sensor_id']}: {skipped['reason']}")
     for mode, seconds in timings.items():
-        print(f"Time {mode:<11} median {seconds['median']:.3f} s  (runs: "
-              f"{', '.join(f'{t:.3f}' for t in seconds['runs'])})")
+        runs = ", ".join(f"{t * 1000:.1f}" for t in seconds["runs"])
+        print(f"Time {mode:<11} median {seconds['median'] * 1000:.1f} ms  (runs: {runs})")
     if equal is not None:
         print(f"Sequential == concurrent: {equal}")
 
