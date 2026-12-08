@@ -1,0 +1,116 @@
+{
+  "input_file": "SHARED_DATA/readings_extended.csv",
+  "sensors_file": "SHARED_DATA/sensors.csv",
+  "mode": "both",
+  "max_workers": 4,
+  "timeout_seconds": 1.0,
+  "sensor_file_problems": [],
+  "summary": {
+    "counts": {
+      "healthy": 3,
+      "alert": 3,
+      "failed": 1,
+      "skipped": 1
+    },
+    "alert_ids": [
+      "E03",
+      "H03",
+      "T04"
+    ],
+    "failures": [
+      {
+        "row": 9,
+        "sensor_id": "T99",
+        "reason": "TIMEOUT"
+      }
+    ],
+    "skipped": [
+      {
+        "row": 8,
+        "sensor_id": "T05",
+        "reason": "DISABLED"
+      }
+    ]
+  },
+  "timings_seconds": {
+    "sequential": {
+      "median": 1.9923108000075445,
+      "runs": [
+        1.9923108000075445
+      ]
+    },
+    "concurrent": {
+      "median": 1.1732014999724925,
+      "runs": [
+        1.1732014999724925
+      ]
+    }
+  },
+  "sequential_equals_concurrent": true,
+  "readings": [
+    {
+      "row": 4,
+      "sensor_id": "E02",
+      "timestamp": "2026-12-03T10:00:00",
+      "value": "500",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 7,
+      "sensor_id": "E03",
+      "timestamp": "2026-12-03T10:00:00",
+      "value": "530",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 3,
+      "sensor_id": "H02",
+      "timestamp": "2026-12-03T10:00:00",
+      "value": "20",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 6,
+      "sensor_id": "H03",
+      "timestamp": "2026-12-03T10:00:00",
+      "value": "75",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 2,
+      "sensor_id": "T03",
+      "timestamp": "2026-12-03T10:00:00",
+      "value": "30",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 5,
+      "sensor_id": "T04",
+      "timestamp": "2026-12-03T10:00:00",
+      "value": "-2",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 8,
+      "sensor_id": "T05",
+      "timestamp": "2026-12-03T10:00:00",
+      "value": "24",
+      "status": "skipped",
+      "reason": "DISABLED"
+    },
+    {
+      "row": 9,
+      "sensor_id": "T99",
+      "timestamp": "2026-12-03T10:00:00",
+      "value": "19",
+      "status": "failed",
+      "reason": "TIMEOUT"
+    }
+  ]
+}

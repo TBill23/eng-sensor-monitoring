@@ -1,0 +1,71 @@
+{
+  "input_file": "SHARED_DATA/readings.csv",
+  "sensors_file": "SHARED_DATA/sensors.csv",
+  "mode": "both",
+  "max_workers": 4,
+  "timeout_seconds": 1.0,
+  "sensor_file_problems": [],
+  "summary": {
+    "counts": {
+      "healthy": 2,
+      "alert": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "alert_ids": [
+      "H01",
+      "T02"
+    ],
+    "failures": [],
+    "skipped": []
+  },
+  "timings_seconds": {
+    "sequential": {
+      "median": 0.5616654999903403,
+      "runs": [
+        0.5616654999903403
+      ]
+    },
+    "concurrent": {
+      "median": 0.18380990001605824,
+      "runs": [
+        0.18380990001605824
+      ]
+    }
+  },
+  "sequential_equals_concurrent": true,
+  "readings": [
+    {
+      "row": 5,
+      "sensor_id": "E01",
+      "timestamp": "2026-12-03T09:00:00",
+      "value": "400",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 4,
+      "sensor_id": "H01",
+      "timestamp": "2026-12-03T09:00:00",
+      "value": "72",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 2,
+      "sensor_id": "T01",
+      "timestamp": "2026-12-03T09:00:00",
+      "value": "22",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 3,
+      "sensor_id": "T02",
+      "timestamp": "2026-12-03T09:00:00",
+      "value": "35",
+      "status": "alert",
+      "reason": ""
+    }
+  ]
+}
