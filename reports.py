@@ -2,13 +2,15 @@
 import csv
 import json
 from dataclasses import asdict
+from pathlib import Path
+from typing import Any
 
-from processing import ALERT, FAILED, HEALTHY, SKIPPED
+from processing import ALERT, FAILED, HEALTHY, SKIPPED, Result
 
 CSV_COLUMNS = ["row", "sensor_id", "timestamp", "value", "status", "reason"]
 
 
-def summarize(results):
+def summarize(results: list[Result]) -> dict[str, Any]:
     """Pure function: build a new summary dict and change nothing.
 
     :param results: sorted list of Result
@@ -31,7 +33,7 @@ def summarize(results):
     }
 
 
-def export_csv(results, path):
+def export_csv(results: list[Result], path: str | Path) -> None:
     """Write every result, in the given (sorted) order, to a CSV file."""
     with open(path, "w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=CSV_COLUMNS)
@@ -40,7 +42,7 @@ def export_csv(results, path):
             writer.writerow(asdict(result))
 
 
-def export_json(report, results, path):
+def export_json(report: dict[str, Any], results: list[Result], path: str | Path) -> None:
     """Write the full report (summary + every reading) to a JSON file."""
     data = dict(report)
     data["readings"] = [asdict(r) for r in results]

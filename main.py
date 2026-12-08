@@ -10,11 +10,14 @@ import logging
 import statistics
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from collectors import collect_concurrent, collect_sequential
 from config import load_config
 from loaders import load_sensors, read_readings
+from processing import Result
 from reports import export_csv, export_json, summarize
 
 COLLECTORS = {
@@ -23,7 +26,7 @@ COLLECTORS = {
 }
 
 
-def parse_arguments(argv):
+def parse_arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Sensor Monitoring System")
     parser.add_argument("--readings", default="SHARED_DATA/readings.csv")
     parser.add_argument("--sensors", default="SHARED_DATA/sensors.csv")
@@ -38,13 +41,14 @@ def parse_arguments(argv):
     return args
 
 
-def timed_run(collect, readings, sensors, config, repeat):
+def timed_run(collect: Callable[..., list[Result]], readings: list[dict], sensors: dict,
+              config: dict[str, Any], repeat: int) -> tuple[list[Result], list[float]]:
     """Run one collector `repeat` times on the same input.
 
     :return: (results of the last run, list of measured times in seconds)
     """
-    times = []
-    results = None
+    times: list[float] = []
+    results: list[Result] = []
     for _ in range(repeat):
         start = time.perf_counter()
         results = collect(readings, sensors, config)
@@ -52,7 +56,8 @@ def timed_run(collect, readings, sensors, config, repeat):
     return results, times
 
 
-def print_summary(input_file, summary, timings, equal):
+def print_summary(input_file: str, summary: dict[str, Any], timings: dict[str, Any],
+                  equal: bool | None) -> None:
     counts = summary["counts"]
     print(f"Input file: {input_file}")
     print(f"Counts:     healthy={counts['healthy']} alert={counts['alert']} "
@@ -69,7 +74,7 @@ def print_summary(input_file, summary, timings, equal):
         print(f"Sequential == concurrent: {equal}")
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     args = parse_arguments(argv)
 

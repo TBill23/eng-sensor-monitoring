@@ -5,16 +5,18 @@ without a finite timeout), so any problem stops it with a clear ValueError.
 """
 import json
 import math
+from pathlib import Path
+from typing import Any
 
 # For every sensor type: which limits must be present in "thresholds".
-REQUIRED_LIMITS = {
+REQUIRED_LIMITS: dict[str, list[str]] = {
     "temperature": ["min", "max"],
     "humidity": ["min", "max"],
     "energy": ["max"],
 }
 
 
-def is_number(value):
+def is_number(value: Any) -> bool:
     """Return True for a finite int or float.
 
     type() is used instead of isinstance() on purpose: True and False are
@@ -23,7 +25,7 @@ def is_number(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def check_config(config):
+def check_config(config: Any) -> dict[str, Any]:
     """Check an already parsed config. Raise ValueError if something is wrong.
 
     :param config: the content of config.json as a dict
@@ -57,7 +59,7 @@ def check_config(config):
     return config
 
 
-def load_config(path):
+def load_config(path: str | Path) -> dict[str, Any]:
     """Read config.json from path and check it.
 
     :raises OSError: if the file cannot be opened
