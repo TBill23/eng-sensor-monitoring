@@ -29,6 +29,14 @@ class Sensor(ABC):
     sensor_type = "unknown"
 
     def __init__(self, sensor_id: str, location: str, delay_ms: int, enabled: bool) -> None:
+        """
+        :raises ValueError: for an empty ID or a negative delay, so an invalid
+            sensor cannot exist even when it is created outside loaders.py
+        """
+        if not sensor_id:
+            raise ValueError("sensor_id must not be empty")
+        if delay_ms < 0:
+            raise ValueError(f"delay_ms must not be negative, got {delay_ms}")
         self._sensor_id = sensor_id
         self._location = location
         self._delay_ms = delay_ms

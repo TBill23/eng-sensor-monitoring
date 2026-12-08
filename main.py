@@ -83,10 +83,13 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as error:  # JSONDecodeError is a ValueError
         print(f"Invalid configuration {args.config}: {error}", file=sys.stderr)
         return 2
-    sensors, problems = load_sensors(args.sensors)
-
-    # Read the file once, so every run and both modes get the same input.
-    readings = list(read_readings(args.readings))
+    try:
+        sensors, problems = load_sensors(args.sensors)
+        # Read the file once, so every run and both modes get the same input.
+        readings = list(read_readings(args.readings))
+    except OSError as error:
+        print(f"Cannot read input file: {error}", file=sys.stderr)
+        return 2
 
     modes = ["sequential", "concurrent"] if args.mode == "both" else [args.mode]
     results_by_mode = {}

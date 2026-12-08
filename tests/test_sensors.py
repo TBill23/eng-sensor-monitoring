@@ -57,3 +57,9 @@ def test_slow_sensor_times_out_without_waiting_its_full_delay():
     elapsed = time.perf_counter() - start
     assert answered is False
     assert elapsed < 1.0  # waited about 0.2 s, not 1.6 s
+
+
+@pytest.mark.parametrize("sensor_id, delay_ms", [("", 100), ("T01", -1)])
+def test_invalid_sensor_cannot_be_created(sensor_id, delay_ms):
+    with pytest.raises(ValueError):
+        TemperatureSensor(sensor_id, "Lab-A", delay_ms, True)
