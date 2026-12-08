@@ -1,0 +1,692 @@
+{
+  "input_file": "SHARED_DATA/readings_benchmark.csv",
+  "sensors_file": "SHARED_DATA/sensors.csv",
+  "mode": "both",
+  "max_workers": 4,
+  "timeout_seconds": 1.0,
+  "sensor_file_problems": [],
+  "summary": {
+    "counts": {
+      "healthy": 69,
+      "alert": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "alert_ids": [
+      "E03",
+      "H03",
+      "T02",
+      "T04",
+      "H01",
+      "H03",
+      "E03",
+      "T02",
+      "T04",
+      "H01",
+      "H03"
+    ],
+    "failures": [],
+    "skipped": []
+  },
+  "timings_seconds": {
+    "sequential": {
+      "median": 12.428947300009895,
+      "runs": [
+        12.427509199944325,
+        12.430322500003967,
+        12.428947300009895
+      ]
+    },
+    "concurrent": {
+      "median": 3.1601475999923423,
+      "runs": [
+        3.160178399994038,
+        3.1601475999923423,
+        3.1583109000348486
+      ]
+    }
+  },
+  "sequential_equals_concurrent": true,
+  "readings": [
+    {
+      "row": 5,
+      "sensor_id": "E01",
+      "timestamp": "2026-12-05T09:00:00",
+      "value": "410",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 8,
+      "sensor_id": "E02",
+      "timestamp": "2026-12-05T09:00:00",
+      "value": "500",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 11,
+      "sensor_id": "E03",
+      "timestamp": "2026-12-05T09:00:00",
+      "value": "501",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 4,
+      "sensor_id": "H01",
+      "timestamp": "2026-12-05T09:00:00",
+      "value": "65",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 7,
+      "sensor_id": "H02",
+      "timestamp": "2026-12-05T09:00:00",
+      "value": "20",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 10,
+      "sensor_id": "H03",
+      "timestamp": "2026-12-05T09:00:00",
+      "value": "72",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 2,
+      "sensor_id": "T01",
+      "timestamp": "2026-12-05T09:00:00",
+      "value": "22",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 3,
+      "sensor_id": "T02",
+      "timestamp": "2026-12-05T09:00:00",
+      "value": "32",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 6,
+      "sensor_id": "T03",
+      "timestamp": "2026-12-05T09:00:00",
+      "value": "30",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 9,
+      "sensor_id": "T04",
+      "timestamp": "2026-12-05T09:00:00",
+      "value": "-1",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 15,
+      "sensor_id": "E01",
+      "timestamp": "2026-12-05T09:01:00",
+      "value": "412",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 18,
+      "sensor_id": "E02",
+      "timestamp": "2026-12-05T09:01:00",
+      "value": "500",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 21,
+      "sensor_id": "E03",
+      "timestamp": "2026-12-05T09:01:00",
+      "value": "380",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 14,
+      "sensor_id": "H01",
+      "timestamp": "2026-12-05T09:01:00",
+      "value": "68",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 17,
+      "sensor_id": "H02",
+      "timestamp": "2026-12-05T09:01:00",
+      "value": "20",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 20,
+      "sensor_id": "H03",
+      "timestamp": "2026-12-05T09:01:00",
+      "value": "50",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 12,
+      "sensor_id": "T01",
+      "timestamp": "2026-12-05T09:01:00",
+      "value": "23",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 13,
+      "sensor_id": "T02",
+      "timestamp": "2026-12-05T09:01:00",
+      "value": "25",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 16,
+      "sensor_id": "T03",
+      "timestamp": "2026-12-05T09:01:00",
+      "value": "30",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 19,
+      "sensor_id": "T04",
+      "timestamp": "2026-12-05T09:01:00",
+      "value": "18",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 25,
+      "sensor_id": "E01",
+      "timestamp": "2026-12-05T09:02:00",
+      "value": "414",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 28,
+      "sensor_id": "E02",
+      "timestamp": "2026-12-05T09:02:00",
+      "value": "500",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 31,
+      "sensor_id": "E03",
+      "timestamp": "2026-12-05T09:02:00",
+      "value": "380",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 24,
+      "sensor_id": "H01",
+      "timestamp": "2026-12-05T09:02:00",
+      "value": "71",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 27,
+      "sensor_id": "H02",
+      "timestamp": "2026-12-05T09:02:00",
+      "value": "20",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 30,
+      "sensor_id": "H03",
+      "timestamp": "2026-12-05T09:02:00",
+      "value": "50",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 22,
+      "sensor_id": "T01",
+      "timestamp": "2026-12-05T09:02:00",
+      "value": "24",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 23,
+      "sensor_id": "T02",
+      "timestamp": "2026-12-05T09:02:00",
+      "value": "25",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 26,
+      "sensor_id": "T03",
+      "timestamp": "2026-12-05T09:02:00",
+      "value": "30",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 29,
+      "sensor_id": "T04",
+      "timestamp": "2026-12-05T09:02:00",
+      "value": "18",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 35,
+      "sensor_id": "E01",
+      "timestamp": "2026-12-05T09:03:00",
+      "value": "416",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 38,
+      "sensor_id": "E02",
+      "timestamp": "2026-12-05T09:03:00",
+      "value": "500",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 41,
+      "sensor_id": "E03",
+      "timestamp": "2026-12-05T09:03:00",
+      "value": "380",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 34,
+      "sensor_id": "H01",
+      "timestamp": "2026-12-05T09:03:00",
+      "value": "65",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 37,
+      "sensor_id": "H02",
+      "timestamp": "2026-12-05T09:03:00",
+      "value": "20",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 40,
+      "sensor_id": "H03",
+      "timestamp": "2026-12-05T09:03:00",
+      "value": "72",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 32,
+      "sensor_id": "T01",
+      "timestamp": "2026-12-05T09:03:00",
+      "value": "22",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 33,
+      "sensor_id": "T02",
+      "timestamp": "2026-12-05T09:03:00",
+      "value": "25",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 36,
+      "sensor_id": "T03",
+      "timestamp": "2026-12-05T09:03:00",
+      "value": "30",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 39,
+      "sensor_id": "T04",
+      "timestamp": "2026-12-05T09:03:00",
+      "value": "18",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 45,
+      "sensor_id": "E01",
+      "timestamp": "2026-12-05T09:04:00",
+      "value": "418",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 48,
+      "sensor_id": "E02",
+      "timestamp": "2026-12-05T09:04:00",
+      "value": "500",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 51,
+      "sensor_id": "E03",
+      "timestamp": "2026-12-05T09:04:00",
+      "value": "501",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 44,
+      "sensor_id": "H01",
+      "timestamp": "2026-12-05T09:04:00",
+      "value": "68",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 47,
+      "sensor_id": "H02",
+      "timestamp": "2026-12-05T09:04:00",
+      "value": "20",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 50,
+      "sensor_id": "H03",
+      "timestamp": "2026-12-05T09:04:00",
+      "value": "50",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 42,
+      "sensor_id": "T01",
+      "timestamp": "2026-12-05T09:04:00",
+      "value": "23",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 43,
+      "sensor_id": "T02",
+      "timestamp": "2026-12-05T09:04:00",
+      "value": "32",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 46,
+      "sensor_id": "T03",
+      "timestamp": "2026-12-05T09:04:00",
+      "value": "30",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 49,
+      "sensor_id": "T04",
+      "timestamp": "2026-12-05T09:04:00",
+      "value": "-1",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 55,
+      "sensor_id": "E01",
+      "timestamp": "2026-12-05T09:05:00",
+      "value": "420",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 58,
+      "sensor_id": "E02",
+      "timestamp": "2026-12-05T09:05:00",
+      "value": "500",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 61,
+      "sensor_id": "E03",
+      "timestamp": "2026-12-05T09:05:00",
+      "value": "380",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 54,
+      "sensor_id": "H01",
+      "timestamp": "2026-12-05T09:05:00",
+      "value": "71",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 57,
+      "sensor_id": "H02",
+      "timestamp": "2026-12-05T09:05:00",
+      "value": "20",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 60,
+      "sensor_id": "H03",
+      "timestamp": "2026-12-05T09:05:00",
+      "value": "50",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 52,
+      "sensor_id": "T01",
+      "timestamp": "2026-12-05T09:05:00",
+      "value": "24",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 53,
+      "sensor_id": "T02",
+      "timestamp": "2026-12-05T09:05:00",
+      "value": "25",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 56,
+      "sensor_id": "T03",
+      "timestamp": "2026-12-05T09:05:00",
+      "value": "30",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 59,
+      "sensor_id": "T04",
+      "timestamp": "2026-12-05T09:05:00",
+      "value": "18",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 65,
+      "sensor_id": "E01",
+      "timestamp": "2026-12-05T09:06:00",
+      "value": "422",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 68,
+      "sensor_id": "E02",
+      "timestamp": "2026-12-05T09:06:00",
+      "value": "500",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 71,
+      "sensor_id": "E03",
+      "timestamp": "2026-12-05T09:06:00",
+      "value": "380",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 64,
+      "sensor_id": "H01",
+      "timestamp": "2026-12-05T09:06:00",
+      "value": "65",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 67,
+      "sensor_id": "H02",
+      "timestamp": "2026-12-05T09:06:00",
+      "value": "20",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 70,
+      "sensor_id": "H03",
+      "timestamp": "2026-12-05T09:06:00",
+      "value": "72",
+      "status": "alert",
+      "reason": ""
+    },
+    {
+      "row": 62,
+      "sensor_id": "T01",
+      "timestamp": "2026-12-05T09:06:00",
+      "value": "22",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 63,
+      "sensor_id": "T02",
+      "timestamp": "2026-12-05T09:06:00",
+      "value": "25",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 66,
+      "sensor_id": "T03",
+      "timestamp": "2026-12-05T09:06:00",
+      "value": "30",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 69,
+      "sensor_id": "T04",
+      "timestamp": "2026-12-05T09:06:00",
+      "value": "18",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 75,
+      "sensor_id": "E01",
+      "timestamp": "2026-12-05T09:07:00",
+      "value": "424",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 78,
+      "sensor_id": "E02",
+      "timestamp": "2026-12-05T09:07:00",
+      "value": "500",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 81,
+      "sensor_id": "E03",
+      "timestamp": "2026-12-05T09:07:00",
+      "value": "380",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 74,
+      "sensor_id": "H01",
+      "timestamp": "2026-12-05T09:07:00",
+      "value": "68",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 77,
+      "sensor_id": "H02",
+      "timestamp": "2026-12-05T09:07:00",
+      "value": "20",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 80,
+      "sensor_id": "H03",
+      "timestamp": "2026-12-05T09:07:00",
+      "value": "50",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 72,
+      "sensor_id": "T01",
+      "timestamp": "2026-12-05T09:07:00",
+      "value": "23",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 73,
+      "sensor_id": "T02",
+      "timestamp": "2026-12-05T09:07:00",
+      "value": "25",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 76,
+      "sensor_id": "T03",
+      "timestamp": "2026-12-05T09:07:00",
+      "value": "30",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 79,
+      "sensor_id": "T04",
+      "timestamp": "2026-12-05T09:07:00",
+      "value": "18",
+      "status": "healthy",
+      "reason": ""
+    }
+  ]
+}

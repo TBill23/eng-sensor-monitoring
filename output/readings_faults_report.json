@@ -1,0 +1,111 @@
+{
+  "input_file": "SHARED_DATA/readings_faults.csv",
+  "sensors_file": "SHARED_DATA/sensors.csv",
+  "mode": "both",
+  "max_workers": 4,
+  "timeout_seconds": 1.0,
+  "sensor_file_problems": [],
+  "summary": {
+    "counts": {
+      "healthy": 1,
+      "alert": 0,
+      "failed": 4,
+      "skipped": 1
+    },
+    "alert_ids": [],
+    "failures": [
+      {
+        "row": 2,
+        "sensor_id": "T01",
+        "reason": "BAD_VALUE"
+      },
+      {
+        "row": 6,
+        "sensor_id": "T99",
+        "reason": "TIMEOUT"
+      },
+      {
+        "row": 4,
+        "sensor_id": "UNKNOWN",
+        "reason": "UNKNOWN_SENSOR"
+      },
+      {
+        "row": 3,
+        "sensor_id": "H01",
+        "reason": "BAD_TIMESTAMP"
+      }
+    ],
+    "skipped": [
+      {
+        "row": 5,
+        "sensor_id": "T05",
+        "reason": "DISABLED"
+      }
+    ]
+  },
+  "timings_seconds": {
+    "sequential": {
+      "median": 1.1804774000192992,
+      "runs": [
+        1.1804774000192992
+      ]
+    },
+    "concurrent": {
+      "median": 1.0028306999593042,
+      "runs": [
+        1.0028306999593042
+      ]
+    }
+  },
+  "sequential_equals_concurrent": true,
+  "readings": [
+    {
+      "row": 7,
+      "sensor_id": "E01",
+      "timestamp": "2026-12-04T08:00:00",
+      "value": "420",
+      "status": "healthy",
+      "reason": ""
+    },
+    {
+      "row": 2,
+      "sensor_id": "T01",
+      "timestamp": "2026-12-04T08:00:00",
+      "value": "not-a-number",
+      "status": "failed",
+      "reason": "BAD_VALUE"
+    },
+    {
+      "row": 5,
+      "sensor_id": "T05",
+      "timestamp": "2026-12-04T08:00:00",
+      "value": "25",
+      "status": "skipped",
+      "reason": "DISABLED"
+    },
+    {
+      "row": 6,
+      "sensor_id": "T99",
+      "timestamp": "2026-12-04T08:00:00",
+      "value": "20",
+      "status": "failed",
+      "reason": "TIMEOUT"
+    },
+    {
+      "row": 4,
+      "sensor_id": "UNKNOWN",
+      "timestamp": "2026-12-04T08:00:00",
+      "value": "15",
+      "status": "failed",
+      "reason": "UNKNOWN_SENSOR"
+    },
+    {
+      "row": 3,
+      "sensor_id": "H01",
+      "timestamp": "bad-date",
+      "value": "55",
+      "status": "failed",
+      "reason": "BAD_TIMESTAMP"
+    }
+  ]
+}

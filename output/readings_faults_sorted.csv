@@ -1,0 +1,7 @@
+row,sensor_id,timestamp,value,status,reason
+7,E01,2026-12-04T08:00:00,420,healthy,
+2,T01,2026-12-04T08:00:00,not-a-number,failed,BAD_VALUE
+5,T05,2026-12-04T08:00:00,25,skipped,DISABLED
+6,T99,2026-12-04T08:00:00,20,failed,TIMEOUT
+4,UNKNOWN,2026-12-04T08:00:00,15,failed,UNKNOWN_SENSOR
+3,H01,bad-date,55,failed,BAD_TIMESTAMP

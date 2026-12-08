@@ -1,0 +1,5 @@
+row,sensor_id,timestamp,value,status,reason
+5,E01,2026-12-03T09:00:00,400,healthy,
+4,H01,2026-12-03T09:00:00,72,alert,
+2,T01,2026-12-03T09:00:00,22,healthy,
+3,T02,2026-12-03T09:00:00,35,alert,
