@@ -1,13 +1,18 @@
 """Read sensors.csv and the readings files."""
 import csv
 import logging
+from collections.abc import Iterator
+from pathlib import Path
 
-from sensors import SENSOR_CLASSES
+from sensors import SENSOR_CLASSES, Sensor
+
+# One problem in sensors.csv: (line, sensor_id, reason)
+Problem = tuple[int, str, str]
 
 logger = logging.getLogger(__name__)
 
 
-def load_sensors(path):
+def load_sensors(path: str | Path) -> tuple[dict[str, Sensor], list[Problem]]:
     """Create one sensor object for every valid row of sensors.csv.
 
     A bad row does not stop the program: it is recorded in `problems`,
@@ -16,8 +21,8 @@ def load_sensors(path):
     :return: (sensors, problems) where sensors is {sensor_id: Sensor}
         and problems is a list of (line, sensor_id, reason)
     """
-    sensors = {}
-    problems = []
+    sensors: dict[str, Sensor] = {}
+    problems: list[Problem] = []
     # utf-8-sig also reads files saved by Excel (they start with a BOM).
     with open(path, newline="", encoding="utf-8-sig") as file:
         for line, row in enumerate(csv.DictReader(file), start=2):
@@ -31,7 +36,8 @@ def load_sensors(path):
     return sensors, problems
 
 
-def make_sensor(row, existing):
+def make_sensor(row: dict[str, str | None],
+                existing: dict[str, Sensor]) -> tuple[Sensor | None, str]:
     """Turn one CSV row into a sensor.
 
     :param row: dict from csv.DictReader (a missing column gives None)
@@ -61,7 +67,7 @@ def make_sensor(row, existing):
     return sensor, ""
 
 
-def read_readings(path):
+def read_readings(path: str | Path) -> Iterator[dict]:
     """Generator: give back the readings one at a time.
 
     The values stay as text here; checking them is the job of processing.py.

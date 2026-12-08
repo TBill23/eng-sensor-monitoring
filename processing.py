@@ -6,6 +6,9 @@ process_reading(), so the two modes cannot disagree on any decision.
 import math
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
+
+from sensors import Sensor
 
 HEALTHY = "healthy"
 ALERT = "alert"
@@ -31,7 +34,7 @@ class Result:
     reason: str = ""
 
 
-def parse_number(text):
+def parse_number(text: str) -> float | None:
     """Return the text as a float, or None if it is not a finite number."""
     try:
         number = float(text)
@@ -42,7 +45,7 @@ def parse_number(text):
     return number
 
 
-def is_iso_timestamp(text):
+def is_iso_timestamp(text: str) -> bool:
     """True if text is a valid ISO timestamp such as 2026-12-03T09:00:00."""
     try:
         datetime.fromisoformat(text)
@@ -51,7 +54,7 @@ def is_iso_timestamp(text):
     return True
 
 
-def process_reading(reading, sensors, config):
+def process_reading(reading: dict, sensors: dict[str, Sensor], config: dict[str, Any]) -> Result:
     """Run the checks in a fixed order. The first failed check decides.
 
     Cheap checks come first, so we never "read" a sensor for an input that
@@ -63,7 +66,7 @@ def process_reading(reading, sensors, config):
     :return: a Result
     """
 
-    def result(status, reason=""):
+    def result(status: str, reason: str = "") -> Result:
         return Result(reading["row"], reading["sensor_id"], reading["timestamp"],
                       reading["value"], status, reason)
 
