@@ -21,3 +21,17 @@ def test_invalid_config_stops_with_a_clear_message(tmp_path, capsys):
     assert exit_code == 2
     assert "timeout_seconds" in capsys.readouterr().err
     assert not (tmp_path / "readings_report.json").exists()  # nothing was written
+
+
+def test_missing_readings_file_gives_a_clear_message(tmp_path, capsys):
+    exit_code = main(["--readings", str(tmp_path / "nope.csv"), "--out", str(tmp_path)])
+    assert exit_code == 2
+    assert "Cannot read input file" in capsys.readouterr().err
+
+
+def test_failures_are_logged(tmp_path, caplog):
+    main(["--readings", "SHARED_DATA/readings_faults.csv", "--mode", "sequential",
+          "--out", str(tmp_path)])
+    messages = [r.getMessage() for r in caplog.records]
+    assert "row 2 (T01): BAD_VALUE" in messages
+    assert "row 6 (T99): TIMEOUT" in messages

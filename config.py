@@ -6,7 +6,7 @@ without a finite timeout), so any problem stops it with a clear ValueError.
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeGuard
 
 # For every sensor type: which limits must be present in "thresholds".
 REQUIRED_LIMITS: dict[str, list[str]] = {
@@ -16,11 +16,12 @@ REQUIRED_LIMITS: dict[str, list[str]] = {
 }
 
 
-def is_number(value: Any) -> bool:
+def is_number(value: Any) -> TypeGuard[float]:
     """Return True for a finite int or float.
 
     type() is used instead of isinstance() on purpose: True and False are
     also ints in Python, and a bool must not count as a number here.
+    TypeGuard tells the type checker that value is a number when this is True.
     """
     return type(value) in (int, float) and math.isfinite(value)
 

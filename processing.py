@@ -3,12 +3,15 @@
 Both collectors (sequential and concurrent) call the same function,
 process_reading(), so the two modes cannot disagree on any decision.
 """
+import logging
 import math
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
 from sensors import Sensor
+
+logger = logging.getLogger(__name__)
 
 HEALTHY = "healthy"
 ALERT = "alert"
@@ -67,6 +70,10 @@ def process_reading(reading: dict, sensors: dict[str, Sensor], config: dict[str,
     """
 
     def result(status: str, reason: str = "") -> Result:
+        if status == FAILED:
+            logger.warning("row %d (%s): %s", reading["row"], reading["sensor_id"], reason)
+        elif status == SKIPPED:
+            logger.info("row %d (%s): %s", reading["row"], reading["sensor_id"], reason)
         return Result(reading["row"], reading["sensor_id"], reading["timestamp"],
                       reading["value"], status, reason)
 
