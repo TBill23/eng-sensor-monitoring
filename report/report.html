@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ENG_GroupXX_REPORT</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.6pt; line-height: 1.34; color: #111; margin: 0; }
+  .page { height: 270mm; overflow: hidden; page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  h1 { font-size: 15pt; margin: 0 0 1mm; }
+  h2 { font-size: 11pt; margin: 3mm 0 1mm; border-bottom: 1px solid #999; padding-bottom: 0.5mm; }
+  p { margin: 0 0 1.6mm; }
+  ul { margin: 0 0 1.6mm; padding-left: 5mm; }
+  li { margin-bottom: 0.6mm; }
+  table { border-collapse: collapse; width: 100%; margin: 1mm 0 2mm; font-size: 8.8pt; }
+  th, td { border: 1px solid #aaa; padding: 0.7mm 1.6mm; text-align: left; vertical-align: top; }
+  th { background: #eee; }
+  td.n { text-align: right; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; }
+  .meta { font-size: 9pt; margin-bottom: 1mm; }
+  .todo { background: #fff3a0; }
+  .uml { text-align: center; margin: 1mm 0; }
+  .uml svg { max-width: 100% !important; max-height: 118mm; }
+  .two { display: flex; gap: 5mm; }
+  /* Mermaid leaves helper elements at the end of <body>; keep them off the paper. */
+  @media print { body > :not(section):not(script) { display: none !important; } }
+  .page { height: 268mm; }
+  .two > div { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PAGE 1 ============================ -->
+<section class="page">
+<h1>Sensor Monitoring System – concurrent collection, fault detection and benchmark</h1>
+<p class="meta"><b>Group ID:</b> <span class="todo">ENG-XX</span> &nbsp;·&nbsp;
+<b>Members:</b> Vasileios Tselios, <span class="todo">[full names exactly as in the roster]</span> &nbsp;·&nbsp;
+Advanced Python Programming, Engineering track, 2026/27</p>
+
+<h2>1. Aim, inputs and outputs</h2>
+<p>The program monitors simulated temperature, humidity and energy sensors. It reads the sensor
+definitions and a batch of readings, rejects invalid data, raises alerts for out-of-range values and
+exports a report. The same batch is collected <b>sequentially</b> and <b>concurrently</b>
+(<code>ThreadPoolExecutor</code>); both modes must return identical sorted results and are timed with
+<code>time.perf_counter()</code>. No hardware is used: a sensor's response time is simulated with its
+<code>delay_ms</code>.</p>
+<table>
+<tr><th>Input (unchanged instructor files)</th><th>Output</th></tr>
+<tr><td><code>sensors.csv</code> (12 sensors; T05 disabled, T99 1600 ms) · <code>config.json</code>
+(4 workers, 1.0 s timeout, thresholds) · <code>readings*.csv</code> (baseline, extended, faults, benchmark)</td>
+<td>Console summary; <code>output/&lt;input&gt;_sorted.csv</code> (all readings, sorted) and
+<code>output/&lt;input&gt;_report.json</code> (counts, alerts, failures, skipped, timings, equality flag)</td></tr>
+</table>
+
+<h2>2. UML class diagram</h2>
+<div class="uml"><pre class="mermaid">
+classDiagram
+    direction LR
+    class Sensor {
+        &lt;&lt;abstract&gt;&gt;
+        -_sensor_id: str
+        -_location: str
+        -_delay_ms: int
+        -_enabled: bool
+        +sensor_type: str
+        +sensor_id() str
+        +location() str
+        +delay_ms() int
+        +enabled() bool
+        +limits(thresholds)* tuple
+        +is_alert(value, thresholds) bool
+        +read(timeout_seconds) bool
+    }
+    class TemperatureSensor { +limits(thresholds) tuple }
+    class HumiditySensor { +limits(thresholds) tuple }
+    class EnergySensor { +limits(thresholds) tuple }
+    class Result {
+        &lt;&lt;frozen dataclass&gt;&gt;
+        +row: int
+        +sensor_id: str
+        +timestamp: str
+        +value: str
+        +status: str
+        +reason: str
+    }
+    class loaders {
+        &lt;&lt;module&gt;&gt;
+        +load_sensors(path) tuple
+        +read_readings(path) Iterator
+    }
+    class processing {
+        &lt;&lt;module&gt;&gt;
+        +process_reading(reading, sensors, config) Result
+    }
+    class collectors {
+        &lt;&lt;module&gt;&gt;
+        +collect_sequential(readings, sensors, config) list
+        +collect_concurrent(readings, sensors, config) list
+        +sort_results(results) list
+    }
+    class reports {
+        &lt;&lt;module&gt;&gt;
+        +summarize(results) dict
+        +export_csv(results, path)
+        +export_json(report, results, path)
+    }
+    Sensor <|-- TemperatureSensor
+    Sensor <|-- HumiditySensor
+    Sensor <|-- EnergySensor
+    loaders "1" --> "0..*" Sensor : creates
+    processing "1" --> "0..*" Result : creates
+    processing ..> Sensor : read() / is_alert()
+    collectors ..> processing : calls
+    collectors "1" o-- "0..*" Result : collects
+    reports ..> Result : reads
+</pre></div>
+<p style="font-size:8.6pt">Getters marked with () are read-only properties; <code>read_readings</code> is a generator and <code>summarize</code> a pure function. Each reading produces exactly one <code>Result</code> (1 : 1); a <code>Result</code> refers to
+0..1 <code>Sensor</code> through <code>sensor_id</code> (an unknown ID has none). <code>config.py</code> (validation) and
+<code>main.py</code> (command line, timing) coordinate the modules procedurally.</p>
+
+<h2>3. Responsibilities and key design decisions</h2>
+<ul>
+<li><b>One module, one job:</b> <code>config</code> validates, <code>loaders</code> builds sensors and streams readings,
+<code>processing</code> decides one reading, <code>collectors</code> dispatches, <code>reports</code> summarises and exports.</li>
+<li><b>Same logic in both modes:</b> both collectors call the same <code>process_reading()</code> and the same
+<code>sort_results()</code> (key: timestamp, sensor ID, row). Only the dispatcher differs, so the modes cannot diverge.</li>
+<li><b>Fixed check order:</b> unknown sensor → disabled (skipped) → bad value → bad timestamp → timeout → alert/healthy.
+Cheap checks run first, so an invalid row or a disabled device is never "read".</li>
+<li><b>Fail fast vs. continue:</b> an invalid <code>config.json</code> stops the program (exit code 2) because no safe
+timeout exists; a bad sensor row or reading is recorded and the others continue (E06, N03).</li>
+<li><b>Limits from the config,</b> not hard-coded: each subclass only knows which section of
+<code>thresholds</code> it uses. Boundaries are normal (strict <code>&lt;</code>/<code>&gt;</code>), so T=30, H=20, E=500 do not alert.</li>
+</ul>
+</section>
+
+<!-- ============================ PAGE 2 ============================ -->
+<section class="page">
+<h2 style="margin-top:0">4. OOP and advanced Python features</h2>
+<ul>
+<li><b>Encapsulation:</b> sensor attributes are private (<code>_sensor_id</code>, <code>_delay_ms</code>, ...) and exposed through
+read-only <code>@property</code> getters; <code>sensor.sensor_id = "X"</code> raises <code>AttributeError</code>. The constructor
+rejects an empty ID or a negative delay, so an invalid sensor cannot exist.</li>
+<li><b>Inheritance and overriding:</b> <code>Sensor</code> is an abstract base class (<code>ABC</code>); <code>limits()</code> is an
+<code>@abstractmethod</code>. <code>TemperatureSensor</code> and <code>HumiditySensor</code> return <code>(min, max)</code>;
+<code>EnergySensor</code> overrides it to return <code>(None, max)</code> because energy has no lower limit.
+<code>Sensor(...)</code> itself raises <code>TypeError</code>.</li>
+<li><b>Polymorphism:</b> <code>Sensor.is_alert()</code> calls <code>self.limits()</code> and never checks the concrete type.
+<code>process_reading()</code> treats every sensor the same; adding a new sensor type needs one subclass and one
+dictionary entry in <code>SENSOR_CLASSES</code>.</li>
+<li><b>Pure function:</b> <code>is_out_of_range(value, low, high)</code> depends only on its arguments and has no side effects;
+<code>summarize(results)</code> builds a new dictionary and leaves the results unchanged (checked by a test).</li>
+<li><b>Generator:</b> <code>read_readings(path)</code> uses <code>yield</code> to produce one reading at a time with its line number,
+so a large file is never loaded by the parser all at once.</li>
+<li><b>Additional features:</b> <code>@dataclass(frozen=True)</code> for <code>Result</code> (immutable, safe to share between threads,
+automatic <code>==</code> used for the equivalence check); <code>@property</code>; type hints on every function, checked with
+<code>mypy</code> (including a <code>TypeGuard</code> for the number check); <code>logging</code> of every failed reading.</li>
+</ul>
+
+<h2>5. Concurrent architecture and timeout handling</h2>
+<p><code>collect_concurrent()</code> submits every reading to a <code>ThreadPoolExecutor(max_workers=4)</code> with
+<code>pool.map()</code>. The concurrency is <b>bounded</b> by <code>max_workers</code> from the config. Workers share <b>no mutable state</b>:
+each returns its own frozen <code>Result</code>, and the main thread collects them, so there is no shared counter, no lock
+and no lost or duplicated record (a test checks that the row numbers are exactly 2..n). The final list is sorted with the
+same key as the sequential mode, which makes <code>sequential == concurrent</code> an exact, testable comparison.</p>
+<p><b>Timeout design (T99, 1600 ms delay, 1.0 s timeout).</b> Detecting a slow sensor after it finishes is not enforcing a
+timeout, and simply leaving an <code>as_completed</code> loop would leave the worker thread sleeping in the background (Python
+threads cannot be killed). Therefore the timeout is enforced <b>inside</b> <code>Sensor.read()</code>: it waits
+<code>min(delay, timeout)</code> and returns <code>False</code> if the device did not answer in time. Consequences: (1) no thread is
+ever blocked longer than the timeout; (2) the clock starts when a worker actually starts the read, not when the task is
+queued, so queued tasks never time out falsely; (3) both modes classify T99 identically as <code>TIMEOUT</code> while every
+other reading is kept. A delay exactly equal to the timeout counts as success.</p>
+<p><b>Why threads help:</b> the work is I/O-bound – a reading spends its time waiting for the device. In CPython the GIL
+allows only one thread to run Python bytecode at a time, but <code>time.sleep</code> releases it, so up to four waits overlap.
+Processes would add start-up cost without benefit, because there is no CPU-heavy work.</p>
+
+<h2>6. A real bug: symptom, cause, fix and regression test</h2>
+<table>
+<tr><th style="width:17%">Symptom</th><td>A <code>sensors.csv</code> row with <code>delay_ms</code> = <code>1²</code> crashed the whole load with
+<code>ValueError: invalid literal for int() with base 10: '1²'</code>; not even the valid sensors were loaded (violates E06/N03).</td></tr>
+<tr><th>Cause</th><td><code>make_sensor()</code> checked the text with <code>str.isdigit()</code> before <code>int()</code>.
+<code>isdigit()</code> also accepts characters such as superscript digits, which <code>int()</code> cannot convert.</td></tr>
+<tr><th>Fix</th><td>Use <code>str.isdecimal()</code>, which accepts only characters <code>int()</code> can convert and is still
+<code>False</code> for <code>""</code>, <code>-5</code> and <code>1.5</code>. The bad row is now recorded as a problem and skipped.</td></tr>
+<tr><th>Regression test</th><td><code>test_regression_superscript_delay_does_not_crash</code>: fails on the commit before the fix,
+passes after it (verified by running it against both versions; history is in git and <code>docs/BUG_LOG.md</code>).</td></tr>
+</table>
+<p>Found while reviewing the loader before merging its branch and reproduced with a two-row CSV file. Logging also served as
+debugging evidence: every failed reading is logged, e.g. <code>WARNING processing: row 6 (T99): TIMEOUT</code>.</p>
+</section>
+
+<!-- ============================ PAGE 3 ============================ -->
+<section class="page" style="font-size:9.1pt">
+<h2 style="margin-top:0">7. Results (command: <code>python main.py --readings &lt;file&gt;</code>, mode <code>both</code>)</h2>
+<div class="two">
+<div>
+<p><b>Reference result</b> (<code>SHARED_DATA/readings.csv</code>):</p>
+<table>
+<tr><th>Sensor</th><th>Value</th><th>Status</th></tr>
+<tr><td>T01</td><td class="n">22 °C</td><td>healthy</td></tr>
+<tr><td>T02</td><td class="n">35 °C</td><td><b>alert</b></td></tr>
+<tr><td>H01</td><td class="n">72 %</td><td><b>alert</b></td></tr>
+<tr><td>E01</td><td class="n">400 W</td><td>healthy</td></tr>
+</table>
+<p>Exactly two alerts: <b>T02 and H01</b>. Sequential == concurrent: <b>True</b>.</p>
+</div>
+<div>
+<p><b>Other instructor files:</b></p>
+<table>
+<tr><th>File</th><th>healthy</th><th>alert</th><th>failed</th><th>skipped</th></tr>
+<tr><td>readings_extended</td><td class="n">3</td><td class="n">3</td><td class="n">1</td><td class="n">1</td></tr>
+<tr><td>readings_faults</td><td class="n">1</td><td class="n">0</td><td class="n">4</td><td class="n">1</td></tr>
+<tr><td>readings_benchmark</td><td class="n">69</td><td class="n">11</td><td class="n">0</td><td class="n">0</td></tr>
+</table>
+<p style="font-size:8.6pt">Extended: T=30, H=20, E=500 are healthy; T=-2, H=75, E=530 alert; T05 skipped (DISABLED);
+T99 failed (TIMEOUT) without removing other readings. Faults: BAD_VALUE, BAD_TIMESTAMP, UNKNOWN_SENSOR, TIMEOUT,
+T05 skipped; the valid E01 = 420 W survives as healthy. All files: sequential == concurrent.</p>
+</div>
+</div>
+
+<h2>8. Automated tests (<code>python -m pytest</code>: 48 passed, 0 failed)</h2>
+<table>
+<tr><th>File</th><th>Tests</th><th>Category</th><th>What is asserted</th></tr>
+<tr><td>test_sensors.py</td><td class="n">10</td><td>normal, boundary</td><td>T=30/0, H=20/70, E=500 not alerts; out-of-range alerts; abstract class; read-only attributes; timeout returns in ~0.2 s, not 1.6 s</td></tr>
+<tr><td>test_config.py</td><td class="n">12</td><td>failure</td><td>instructor config valid; 11 invalid configs rejected (negative/zero/infinite timeout, bool workers, min ≥ max, NaN, missing section)</td></tr>
+<tr><td>test_loaders.py</td><td class="n">4</td><td>failure, regression</td><td>12 sensors loaded; 7 bad rows reported and skipped, first duplicate kept; generator type; bug-1 regression</td></tr>
+<tr><td>test_processing.py</td><td class="n">10</td><td>normal, boundary, failure</td><td>exactly 2 reference alerts; extended and fault files classified per row; NaN/inf rejected; frozen result</td></tr>
+<tr><td>test_collectors.py</td><td class="n">5</td><td>equivalence</td><td>sequential == concurrent on 3 files; no lost/duplicate rows; 1 &lt; parallel reads ≤ max_workers</td></tr>
+<tr><td>test_reports.py / test_main.py</td><td class="n">3 / 4</td><td>normal, failure</td><td>pure summary; CSV/JSON contents; demo exit codes; invalid config and missing file messages; failures logged</td></tr>
+</table>
+
+<h2>9. Benchmark (same in-memory input and delays for both modes, median of repeated runs)</h2>
+<table>
+<tr><th>Input</th><th>Readings</th><th>Sequential</th><th>Concurrent (4 threads)</th><th>Ratio</th></tr>
+<tr><td>readings.csv (median of 5)</td><td class="n">4</td><td class="n">561.5 ms</td><td class="n">182.1 ms</td><td class="n">3.1× faster</td></tr>
+<tr><td>readings_extended.csv (3)</td><td class="n">8</td><td class="n">1992.8 ms</td><td class="n">1173.0 ms</td><td class="n">1.7× faster</td></tr>
+<tr><td>readings_faults.csv (3)</td><td class="n">6</td><td class="n">1181.4 ms</td><td class="n">1002.3 ms</td><td class="n">1.2× faster</td></tr>
+<tr><td>readings_benchmark.csv (5)</td><td class="n">80</td><td class="n">12432.8 ms</td><td class="n">3160.1 ms</td><td class="n">3.9× faster</td></tr>
+<tr><td>benchmark, our <code>data/sensors_no_delay.csv</code> (7)</td><td class="n">80</td><td class="n">0.2 ms</td><td class="n">1.7 ms</td><td class="n">≈8× <b>slower</b></td></tr>
+</table>
+<p><b>Interpretation.</b> Sequential time is the sum of all delays (baseline 120+150+110+180 = 560 ms); concurrent time is close
+to the slowest sensor (E01, 180 ms) plus about 2 ms of overhead. On the 80-reading benchmark four workers give close to
+the ideal 4× (3.9×). The faults file gains little because one sensor (T99) alone needs the full 1 s timeout. With no
+delays there is nothing to overlap, and creating the pool and handing out tasks makes the concurrent mode about eight
+times slower: concurrency pays off only when there is waiting to overlap. All values are measured (Windows 11, Python 3.14).</p>
+
+<h2>10. Limitations</h2>
+<ul>
+<li>Devices are simulated with <code>time.sleep</code>; real I/O would add variable latency and real errors.</li>
+<li>Results are sorted by the timestamp <i>text</i>: correct for the ISO format used in the files; invalid timestamps sort last.</li>
+<li>A duplicated reading (same sensor and time) is kept twice, since the task does not define it as an error.</li>
+<li>Threads suit this I/O-bound task only; CPU-heavy processing would need processes because of the GIL.</li>
+</ul>
+
+<h2>11. Declaration of AI and external tools</h2>
+<p>Claude Code (Anthropic, model Claude Opus 5.5) was used to study the course material, write the modules, tests and
+documentation following the course labs' style, and to review the code (it found bug 1). Main prompts, affected components
+and our checks are listed in <code>AI_PROMPTS.md</code>. All code was verified by running the 48 tests, <code>mypy</code> and the demo on
+every instructor file. Also used: pytest, mypy, Git.
+<span class="todo">[Add what the group reviewed, changed and re-tested yourselves.]</span></p>
+</section>
+
+<script>mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "strict" });</script>
+</body>
+</html>
