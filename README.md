@@ -19,7 +19,8 @@ and both are timed with `time.perf_counter()`.
 ## Requirements
 
 - Python 3.11 or newer (tested with 3.14). Only the standard library is used.
-- `pytest`, only for the tests: `python -m pip install pytest`
+- For the tests and the type check only: `python -m pip install -r requirements-dev.txt`
+  (pytest and mypy)
 
 ## Run
 
@@ -50,10 +51,12 @@ invalid configuration and 1 if the two modes disagree.
 
 ```
 python -m pytest
+python -m mypy *.py
 ```
 
-44 tests with real assertions: normal cases, boundaries, failures,
+48 tests with real assertions: normal cases, boundaries, failures,
 equivalence of the two modes, and the regression test for bug 1.
+`mypy` checks the type hints of every module (no issues).
 
 ## Project structure
 
@@ -68,6 +71,9 @@ equivalence of the two modes, and the regression test for bug 1.
 | `main.py` | command line demo and benchmark |
 | `docs/uml.md` | UML class diagram |
 | `docs/BUG_LOG.md` | real bug: symptom, cause, fix, regression test |
+| `data/` | our own extra input (`sensors_no_delay.csv`) for the overhead test |
+| `report/` | the 3-page report: `report.html` (source) and the PDF |
+| `output/` | reports generated from the four instructor files |
 
 ## How a reading is checked
 
@@ -96,14 +102,16 @@ Limits come from `config.json`. The limits themselves are normal values
 
 In every file, sequential == concurrent is `True`.
 
-Timings measured on our laptop (Windows 11, Python 3.14, 4 workers):
+Timings measured on our laptop (Windows 11, Python 3.14, 4 workers,
+median of repeated runs with `--repeat`):
 
 | Input | Sequential | Concurrent |
 |---|---|---|
-| `readings.csv` (4 readings) | 0.562 s | 0.184 s |
-| `readings_extended.csv` (8) | 1.992 s | 1.173 s |
-| `readings_faults.csv` (6) | 1.180 s | 1.003 s |
-| `readings_benchmark.csv` (80, median of 3) | 12.429 s | 3.160 s |
+| `readings.csv` (4 readings) | 561.5 ms | 182.1 ms |
+| `readings_extended.csv` (8) | 1992.8 ms | 1173.0 ms |
+| `readings_faults.csv` (6) | 1181.4 ms | 1002.3 ms |
+| `readings_benchmark.csv` (80) | 12432.8 ms | 3160.1 ms |
+| `readings_benchmark.csv` with `data/sensors_no_delay.csv` | 0.2 ms | 1.7 ms |
 
 **Why threads help here:** the work is I/O-bound. A reading spends its
 time *waiting* for the simulated device (`time.sleep`), and while one
@@ -114,7 +122,8 @@ milliseconds of overhead.
 
 **Why it can be slower:** creating the pool and handing out tasks costs
 time. With very small or zero delays this overhead is larger than the
-waiting we save, so concurrent mode can be slower. In `readings_faults.csv`
+waiting we save. Measured with our no-delay sensors file, concurrent mode
+is about 8 times slower (1.7 ms vs 0.2 ms). In `readings_faults.csv`
 the gain is small because one sensor (T99) alone needs the full 1 s timeout.
 
 ## Design notes
@@ -136,6 +145,15 @@ the gain is small because one sensor (T99) alone needs the full 1 s timeout.
 - A duplicated reading (same sensor and timestamp twice) is kept twice;
   the task does not define it as an error.
 - Timings depend on the computer and change slightly between runs.
+
+## Build the submission files
+
+```
+git archive --format=zip -o ENG_GroupXX_PROJECT.zip HEAD
+```
+
+The report PDF is rebuilt from `report/report.html` by printing it to PDF
+(A4, no headers) in Chrome or Edge.
 
 ## AI use
 
